@@ -5,6 +5,9 @@ node_modules
 dist
 dist-ssr
 
+# tabelle generate da "npm run tabella", per il controllo a campione
+tabelle
+
 # log
 *.local
 npm-debug.log*

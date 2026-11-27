@@ -1,4 +1,6 @@
-// Motore di generazione delle forme verbali latine (coniugazioni 1, 2, 3,
-// 3-io, 4, irregolari) e indice inverso forma -> analisi.
-// Verrà riempito nella Fase 1.
-export {}
+// API pubblica del motore di generazione dei verbi.
+export { verbi } from './datiVerbi.ts'
+export { generaVerbo } from './generatore.ts'
+export { costruisciIndice } from './indice.ts'
+export type { Analisi, Coniugazione, Diatesi, Forma, Modo, Numero, Persona, Tempo, VerboDati } from './tipi.ts'
+export { validaTuttiIVerbi, validaVerbo } from './validazione.ts'

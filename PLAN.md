@@ -16,15 +16,15 @@ Una fase per sessione. A fine fase scrivi `/clear` e passa alla successiva.
 ---
 
 ## Fase 1: Motore dei verbi (niente interfaccia)
-- [ ] Tipi TypeScript per verbi, forme e analisi (persona, numero, modo, tempo, diatesi)
-- [ ] Validazione di `data/verbi.json`: segnala paradigmi incompleti o incoerenti con la coniugazione indicata
-- [ ] Generatore per le coniugazioni 1, 2, 3, 3-io, 4 (tutte le forme elencate in `CLAUDE.md`)
-- [ ] Irregolari: `sum`, `absum`, `prosum`, `possum`, `eo`, `fero`, `volo`, `nolo`, passivo di `facio` (`fio`)
-- [ ] Rispetto di `passivo: false` e del supino `null`; varianti accettate
-- [ ] Test con fixture da Wiktionary per: `amo`, `habeo`, `rego`, `capio`, `audio`, `facio` (incluso il passivo), `sum`, `possum`, `eo`, `fero`, `volo`, `nolo`
-- [ ] Test che tutti i 50 verbi generano il numero di forme atteso, senza errori
-- [ ] Indice inverso forma → tutte le analisi, con test sulle ambigue (`regam`, `audiam`, `amaveris`)
-- [ ] Comando `npm run tabella -- <verbo>` che scrive `tabelle/<verbo>.md` con tutte le forme, per il controllo a campione di Pietro
+- [x] Tipi TypeScript per verbi, forme e analisi (persona, numero, modo, tempo, diatesi)
+- [x] Validazione di `data/verbi.json`: segnala paradigmi incompleti o incoerenti con la coniugazione indicata
+- [x] Generatore per le coniugazioni 1, 2, 3, 3-io, 4 (tutte le forme elencate in `CLAUDE.md`)
+- [x] Irregolari: `sum`, `absum`, `prosum`, `possum`, `eo`, `fero`, `volo`, `nolo`, passivo di `facio` (`fio`)
+- [x] Rispetto di `passivo: false` e del supino `null`; varianti accettate
+- [x] Test con fixture da Wiktionary per: `amo`, `habeo`, `rego`, `capio`, `audio`, `facio` (incluso il passivo), `sum`, `possum`, `eo`, `fero`, `volo`, `nolo`
+- [x] Test che tutti i 50 verbi generano il numero di forme atteso, senza errori
+- [x] Indice inverso forma → tutte le analisi, con test sulle ambigue (`regam`, `audiam`, `amaveris`)
+- [x] Comando `npm run tabella -- <verbo>` che scrive `tabelle/<verbo>.md` con tutte le forme, per il controllo a campione di Pietro
 
 **Fatto quando:** tutti i test sono verdi e Pietro ha controllato le tabelle di almeno 3 verbi.
 

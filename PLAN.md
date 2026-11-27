@@ -5,11 +5,11 @@ Una fase per sessione. A fine fase scrivi `/clear` e passa alla successiva.
 ---
 
 ## Fase 0: Setup e prima pubblicazione
-- [ ] Inizializzare git e il progetto Vite + React + TypeScript, con Vitest configurato
-- [ ] Creare la struttura di cartelle descritta in `CLAUDE.md`
-- [ ] Creare il repository GitHub (chiedere a Pietro il nome e se pubblico o privato; se `gh` non è installato o configurato, guidarlo passo passo)
-- [ ] Workflow GitHub Actions che pubblica su GitHub Pages a ogni push su `main`
-- [ ] Pagina provvisoria "In costruzione" online
+- [x] Inizializzare git e il progetto Vite + React + TypeScript, con Vitest configurato
+- [x] Creare la struttura di cartelle descritta in `CLAUDE.md`
+- [x] Creare il repository GitHub (chiedere a Pietro il nome e se pubblico o privato; se `gh` non è installato o configurato, guidarlo passo passo)
+- [x] Workflow GitHub Actions che pubblica su GitHub Pages a ogni push su `main`
+- [x] Pagina provvisoria "In costruzione" online
 
 **Fatto quando:** Pietro apre il link dal telefono e vede la pagina.
 

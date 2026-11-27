@@ -1,0 +1,68 @@
+{
+  "versione": 1,
+  "fonte": "Selezione da 'Latino: verbi fondamentali ad alta frequenza' (1dscientifico.wordpress.com, 2013), paradigmi ricontrollati e senza quantità vocaliche",
+  "legenda": {
+    "paradigma": "[1a sing. presente, 2a sing. presente, 1a sing. perfetto, supino (null se manca), infinito presente]",
+    "coniugazione": "1 | 2 | 3 | 3-io | 4 | irregolare",
+    "passivo": "false = verbo intransitivo o senza passivo personale: non generare né chiedere forme passive",
+    "varianti": "forme alternative accettate come corrette (non mostrate come principali)",
+    "participioFuturo": "solo per verbi senza supino che hanno comunque il participio futuro (servirà nelle fasi future)"
+  },
+  "verbi": [
+    { "id": "amo",       "paradigma": ["amo", "amas", "amavi", "amatum", "amare"],            "coniugazione": "1", "significato": "amare", "passivo": true },
+    { "id": "laudo",     "paradigma": ["laudo", "laudas", "laudavi", "laudatum", "laudare"],  "coniugazione": "1", "significato": "lodare", "passivo": true },
+    { "id": "voco",      "paradigma": ["voco", "vocas", "vocavi", "vocatum", "vocare"],       "coniugazione": "1", "significato": "chiamare", "passivo": true },
+    { "id": "paro",      "paradigma": ["paro", "paras", "paravi", "paratum", "parare"],       "coniugazione": "1", "significato": "preparare", "passivo": true },
+    { "id": "puto",      "paradigma": ["puto", "putas", "putavi", "putatum", "putare"],       "coniugazione": "1", "significato": "pensare, ritenere", "passivo": true },
+    { "id": "spero",     "paradigma": ["spero", "speras", "speravi", "speratum", "sperare"],  "coniugazione": "1", "significato": "sperare", "passivo": true },
+    { "id": "pugno",     "paradigma": ["pugno", "pugnas", "pugnavi", "pugnatum", "pugnare"],  "coniugazione": "1", "significato": "combattere", "passivo": false, "note": "passivo solo impersonale (pugnatur)" },
+    { "id": "do",        "paradigma": ["do", "das", "dedi", "datum", "dare"],                 "coniugazione": "1", "significato": "dare", "passivo": true, "note": "perfetto a raddoppiamento; senza macron le forme del presente seguono la 1a coniugazione" },
+    { "id": "sto",       "paradigma": ["sto", "stas", "steti", "statum", "stare"],            "coniugazione": "1", "significato": "stare, rimanere", "passivo": false },
+
+    { "id": "habeo",     "paradigma": ["habeo", "habes", "habui", "habitum", "habere"],       "coniugazione": "2", "significato": "avere", "passivo": true },
+    { "id": "video",     "paradigma": ["video", "vides", "vidi", "visum", "videre"],          "coniugazione": "2", "significato": "vedere", "passivo": true, "note": "al passivo anche 'sembrare'" },
+    { "id": "doceo",     "paradigma": ["doceo", "doces", "docui", "doctum", "docere"],        "coniugazione": "2", "significato": "insegnare", "passivo": true },
+    { "id": "teneo",     "paradigma": ["teneo", "tenes", "tenui", "tentum", "tenere"],        "coniugazione": "2", "significato": "tenere", "passivo": true },
+    { "id": "moveo",     "paradigma": ["moveo", "moves", "movi", "motum", "movere"],          "coniugazione": "2", "significato": "muovere", "passivo": true },
+    { "id": "iubeo",     "paradigma": ["iubeo", "iubes", "iussi", "iussum", "iubere"],        "coniugazione": "2", "significato": "ordinare", "passivo": true },
+    { "id": "debeo",     "paradigma": ["debeo", "debes", "debui", "debitum", "debere"],       "coniugazione": "2", "significato": "dovere", "passivo": true },
+    { "id": "maneo",     "paradigma": ["maneo", "manes", "mansi", "mansum", "manere"],        "coniugazione": "2", "significato": "rimanere", "passivo": false },
+    { "id": "timeo",     "paradigma": ["timeo", "times", "timui", null, "timere"],            "coniugazione": "2", "significato": "temere", "passivo": true, "note": "senza supino: niente perfetto passivo" },
+
+    { "id": "ago",       "paradigma": ["ago", "agis", "egi", "actum", "agere"],               "coniugazione": "3", "significato": "fare, spingere", "passivo": true },
+    { "id": "dico",      "paradigma": ["dico", "dicis", "dixi", "dictum", "dicere"],          "coniugazione": "3", "significato": "dire", "passivo": true },
+    { "id": "duco",      "paradigma": ["duco", "ducis", "duxi", "ductum", "ducere"],          "coniugazione": "3", "significato": "condurre, guidare", "passivo": true },
+    { "id": "mitto",     "paradigma": ["mitto", "mittis", "misi", "missum", "mittere"],       "coniugazione": "3", "significato": "mandare", "passivo": true },
+    { "id": "pono",      "paradigma": ["pono", "ponis", "posui", "positum", "ponere"],        "coniugazione": "3", "significato": "porre, collocare", "passivo": true },
+    { "id": "scribo",    "paradigma": ["scribo", "scribis", "scripsi", "scriptum", "scribere"], "coniugazione": "3", "significato": "scrivere", "passivo": true },
+    { "id": "rego",      "paradigma": ["rego", "regis", "rexi", "rectum", "regere"],          "coniugazione": "3", "significato": "reggere, governare", "passivo": true },
+    { "id": "credo",     "paradigma": ["credo", "credis", "credidi", "creditum", "credere"],  "coniugazione": "3", "significato": "credere", "passivo": true },
+    { "id": "peto",      "paradigma": ["peto", "petis", "petivi", "petitum", "petere"],       "coniugazione": "3", "significato": "chiedere, cercare", "passivo": true, "varianti": { "perfetto": ["petii"] } },
+    { "id": "quaero",    "paradigma": ["quaero", "quaeris", "quaesivi", "quaesitum", "quaerere"], "coniugazione": "3", "significato": "cercare, domandare", "passivo": true, "varianti": { "perfetto": ["quaesii"] } },
+    { "id": "relinquo",  "paradigma": ["relinquo", "relinquis", "reliqui", "relictum", "relinquere"], "coniugazione": "3", "significato": "lasciare", "passivo": true },
+    { "id": "vinco",     "paradigma": ["vinco", "vincis", "vici", "victum", "vincere"],       "coniugazione": "3", "significato": "vincere", "passivo": true },
+    { "id": "cognosco",  "paradigma": ["cognosco", "cognoscis", "cognovi", "cognitum", "cognoscere"], "coniugazione": "3", "significato": "conoscere", "passivo": true },
+    { "id": "traho",     "paradigma": ["traho", "trahis", "traxi", "tractum", "trahere"],     "coniugazione": "3", "significato": "trascinare", "passivo": true },
+
+    { "id": "capio",     "paradigma": ["capio", "capis", "cepi", "captum", "capere"],         "coniugazione": "3-io", "significato": "prendere", "passivo": true },
+    { "id": "facio",     "paradigma": ["facio", "facis", "feci", "factum", "facere"],         "coniugazione": "3-io", "significato": "fare", "passivo": true, "note": "passivo dei tempi del presente irregolare: fio, fis, fit... (essere fatto, diventare); perfetto passivo regolare factus sum" },
+    { "id": "accipio",   "paradigma": ["accipio", "accipis", "accepi", "acceptum", "accipere"], "coniugazione": "3-io", "significato": "ricevere", "passivo": true },
+    { "id": "rapio",     "paradigma": ["rapio", "rapis", "rapui", "raptum", "rapere"],        "coniugazione": "3-io", "significato": "afferrare, rapire", "passivo": true },
+    { "id": "fugio",     "paradigma": ["fugio", "fugis", "fugi", null, "fugere"],             "coniugazione": "3-io", "significato": "fuggire", "passivo": true, "participioFuturo": "fugiturus", "note": "senza supino: niente perfetto passivo" },
+
+    { "id": "audio",     "paradigma": ["audio", "audis", "audivi", "auditum", "audire"],      "coniugazione": "4", "significato": "ascoltare, udire", "passivo": true },
+    { "id": "invenio",   "paradigma": ["invenio", "invenis", "inveni", "inventum", "invenire"], "coniugazione": "4", "significato": "trovare", "passivo": true },
+    { "id": "scio",      "paradigma": ["scio", "scis", "scivi", "scitum", "scire"],           "coniugazione": "4", "significato": "sapere", "passivo": true },
+    { "id": "sentio",    "paradigma": ["sentio", "sentis", "sensi", "sensum", "sentire"],     "coniugazione": "4", "significato": "sentire, percepire", "passivo": true },
+    { "id": "venio",     "paradigma": ["venio", "venis", "veni", "ventum", "venire"],         "coniugazione": "4", "significato": "venire", "passivo": false },
+
+    { "id": "sum",       "paradigma": ["sum", "es", "fui", null, "esse"],                     "coniugazione": "irregolare", "significato": "essere", "passivo": false, "participioFuturo": "futurus" },
+    { "id": "absum",     "paradigma": ["absum", "abes", "afui", null, "abesse"],              "coniugazione": "irregolare", "significato": "essere lontano, essere assente", "passivo": false, "participioFuturo": "afuturus" },
+    { "id": "prosum",    "paradigma": ["prosum", "prodes", "profui", null, "prodesse"],       "coniugazione": "irregolare", "significato": "giovare, essere utile", "passivo": false, "participioFuturo": "profuturus", "note": "prod- davanti a vocale" },
+    { "id": "possum",    "paradigma": ["possum", "potes", "potui", null, "posse"],            "coniugazione": "irregolare", "significato": "potere", "passivo": false },
+    { "id": "eo",        "paradigma": ["eo", "is", "ii", "itum", "ire"],                      "coniugazione": "irregolare", "significato": "andare", "passivo": false, "varianti": { "perfetto": ["ivi"] }, "note": "passivo solo impersonale (itur)" },
+    { "id": "fero",      "paradigma": ["fero", "fers", "tuli", "latum", "ferre"],             "coniugazione": "irregolare", "significato": "portare, sopportare", "passivo": true },
+    { "id": "volo",      "paradigma": ["volo", "vis", "volui", null, "velle"],                "coniugazione": "irregolare", "significato": "volere", "passivo": false },
+    { "id": "nolo",      "paradigma": ["nolo", "non vis", "nolui", null, "nolle"],            "coniugazione": "irregolare", "significato": "non volere", "passivo": false }
+  ]
+}

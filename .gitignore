@@ -1,0 +1,24 @@
+# dipendenze
+node_modules
+
+# build
+dist
+dist-ssr
+
+# log
+*.local
+npm-debug.log*
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# sistema
+.DS_Store
+Thumbs.db

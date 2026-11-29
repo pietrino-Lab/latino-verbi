@@ -4,7 +4,7 @@ import { Impostazioni } from './Impostazioni'
 
 describe('Impostazioni - verbi e coniugazioni', () => {
   it('toglie dalla selezione i verbi la cui coniugazione viene despuntata', () => {
-    render(<Impostazioni esercizioNome="Produzione" />)
+    render(<Impostazioni esercizioId="produzione" esercizioNome="Produzione" />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Scegli verbi' }))
 
@@ -22,7 +22,7 @@ describe('Impostazioni - verbi e coniugazioni', () => {
   })
 
   it('mostra l\'elenco "Scegli verbi" raggruppato per coniugazione, con titoletti', () => {
-    render(<Impostazioni esercizioNome="Produzione" />)
+    render(<Impostazioni esercizioId="produzione" esercizioNome="Produzione" />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Scegli verbi' }))
 
@@ -40,7 +40,7 @@ describe('Impostazioni - verbi e coniugazioni', () => {
 
 describe('Impostazioni - riattivazione di un modo', () => {
   it('riattiva tutti i tempi dell\'indicativo (anche quelli esclusivi) quando il modo viene ri-spuntato', () => {
-    render(<Impostazioni esercizioNome="Produzione" />)
+    render(<Impostazioni esercizioId="produzione" esercizioNome="Produzione" />)
 
     // "Futuro" esiste solo per l'indicativo: togliendo il modo, scompare
     // dai tempi disponibili (e dalla selezione).
@@ -55,7 +55,7 @@ describe('Impostazioni - riattivazione di un modo', () => {
 
 describe('Impostazioni - preset attivo', () => {
   it('evidenzia il preset i cui filtri corrispondono esattamente a quelli correnti', () => {
-    render(<Impostazioni esercizioNome="Produzione" />)
+    render(<Impostazioni esercizioId="produzione" esercizioNome="Produzione" />)
 
     // Di default tutto è selezionato: il preset "Tutto" è attivo.
     expect(screen.getByRole('button', { name: 'Tutto' })).toHaveAttribute('aria-pressed', 'true')

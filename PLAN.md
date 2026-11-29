@@ -41,11 +41,11 @@ Una fase per sessione. A fine fase scrivi `/clear` e passa alla successiva.
 ---
 
 ## Fase 3: Esercizio di produzione
-- [ ] Domanda, ad es. "rego (reggere): 3ª pers. plurale, congiuntivo imperfetto, passivo"
-- [ ] Campo di testo, invio anche con Enter, controllo con la normalizzazione di `CLAUDE.md`
-- [ ] Feedback: giusto/sbagliato, forma corretta e tabella completa del tempo con la riga evidenziata
-- [ ] Riepilogo a fine sessione: punteggio e lista degli errori
-- [ ] Test sul controllo risposte: maiuscole, macron, varianti, generi delle perifrastiche
+- [x] Domanda, ad es. "rego (reggere): 3ª pers. plurale, congiuntivo imperfetto, passivo"
+- [x] Campo di testo, invio anche con Enter, controllo con la normalizzazione di `CLAUDE.md`
+- [x] Feedback: giusto/sbagliato, forma corretta e tabella completa del tempo con la riga evidenziata
+- [x] Riepilogo a fine sessione: punteggio e lista degli errori
+- [x] Test sul controllo risposte: maiuscole, macron, varianti, generi delle perifrastiche
 
 **Fatto quando:** Pietro completa una sessione di 10 domande dal telefono.
 

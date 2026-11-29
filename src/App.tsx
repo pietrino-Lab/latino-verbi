@@ -2,6 +2,7 @@ import { moduloVerbi } from './modules/verbi/index.ts'
 import { Home } from './ui/Home.tsx'
 import { Impostazioni } from './ui/verbi/Impostazioni.tsx'
 import { PaginaVerbi } from './ui/verbi/PaginaVerbi.tsx'
+import { Produzione } from './ui/verbi/Produzione.tsx'
 import { useHashRoute } from './ui/useHashRoute.ts'
 
 function App() {
@@ -14,7 +15,10 @@ function App() {
 
     const esercizio = moduloVerbi.esercizi.find((e) => e.id === percorso[1])
     if (esercizio?.disponibile && percorso[2] === 'impostazioni') {
-      return <Impostazioni esercizioNome={esercizio.nome} />
+      return <Impostazioni esercizioId={esercizio.id} esercizioNome={esercizio.nome} />
+    }
+    if (esercizio?.id === 'produzione' && percorso[2] === 'sessione') {
+      return <Produzione esercizioId={esercizio.id} esercizioNome={esercizio.nome} />
     }
   }
 

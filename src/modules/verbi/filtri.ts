@@ -2,7 +2,7 @@
 // sessione. Separate dai componenti UI così sono testabili da sole, e
 // riusabili dalle Fasi 3-4 per generare le domande vere.
 import { generaVerbo } from './engine/index.ts'
-import type { Coniugazione, Diatesi, Modo, Tempo, VerboDati } from './engine/index.ts'
+import type { Coniugazione, Diatesi, Forma, Modo, Tempo, VerboDati } from './engine/index.ts'
 
 export interface FiltriForme {
   modi: readonly Modo[]
@@ -18,14 +18,19 @@ export function verbiPerConiugazioni(
   return tutti.filter((verbo) => coniugazioni.includes(verbo.coniugazione))
 }
 
-// Quante forme generate dal motore corrispondono ai filtri di modo/tempo/
-// diatesi, per i verbi indicati. Ogni forma contata è una possibile domanda
+export interface FormaConVerbo {
+  verbo: VerboDati
+  forma: Forma
+}
+
+// Le forme generate dal motore che corrispondono ai filtri di modo/tempo/
+// diatesi, con il verbo a cui appartengono: ognuna è una possibile domanda
 // (una combinazione verbo+analisi), non le singole grafie accettate.
-export function contaFormeCorrispondenti(
+export function formeCorrispondenti(
   verbi: readonly VerboDati[],
   filtri: FiltriForme,
-): number {
-  let totale = 0
+): FormaConVerbo[] {
+  const risultato: FormaConVerbo[] = []
   for (const verbo of verbi) {
     for (const forma of generaVerbo(verbo)) {
       const { modo, tempo, diatesi } = forma.analisi
@@ -34,11 +39,39 @@ export function contaFormeCorrispondenti(
         filtri.tempi.includes(tempo) &&
         filtri.diatesi.includes(diatesi)
       ) {
-        totale++
+        risultato.push({ verbo, forma })
       }
     }
   }
-  return totale
+  return risultato
+}
+
+// Quante forme (vedi formeCorrispondenti) corrispondono ai filtri scelti.
+export function contaFormeCorrispondenti(
+  verbi: readonly VerboDati[],
+  filtri: FiltriForme,
+): number {
+  return formeCorrispondenti(verbi, filtri).length
+}
+
+export interface SelezioneVerbi {
+  coniugazioni: readonly Coniugazione[]
+  modalitaVerbi: 'tutti' | 'scegli'
+  verbiSelezionati: readonly string[]
+}
+
+// I verbi davvero coinvolti nella sessione: quelli delle coniugazioni scelte,
+// ridotti alla selezione manuale se modalitaVerbi è 'scegli'. Usata sia da
+// Impostazioni (per il riepilogo) sia dagli esercizi (per generare le
+// domande), così le due parti restano sempre coerenti.
+export function verbiEffettivi(
+  tutti: readonly VerboDati[],
+  selezione: SelezioneVerbi,
+): VerboDati[] {
+  const dellaConiugazioneScelta = verbiPerConiugazioni(tutti, selezione.coniugazioni)
+  if (selezione.modalitaVerbi === 'tutti') return dellaConiugazioneScelta
+  const idSelezionati = new Set(selezione.verbiSelezionati)
+  return dellaConiugazioneScelta.filter((v) => idSelezionati.has(v.id))
 }
 
 // Ordine in cui mostrare le coniugazioni nei filtri e negli elenchi.

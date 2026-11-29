@@ -2,14 +2,23 @@ import { useMemo, useState } from 'react'
 import { verbi } from '../../modules/verbi/engine/index.ts'
 import type { Coniugazione, Diatesi, Modo, Tempo } from '../../modules/verbi/engine/index.ts'
 import {
+  ETICHETTE_CONIUGAZIONE,
+  ETICHETTE_DIATESI,
+  ETICHETTE_MODO,
+  ETICHETTE_TEMPO,
+} from '../../modules/verbi/etichette.ts'
+import {
   contaFormeCorrispondenti,
   ORDINE_CONIUGAZIONI,
   raggruppaPerConiugazione,
   selezioneDopoCambioConiugazioni,
+  verbiEffettivi as calcolaVerbiEffettivi,
   verbiPerConiugazioni,
 } from '../../modules/verbi/filtri.ts'
+import { avviaSessione, leggiUltimeImpostazioni } from '../../modules/verbi/sessione.ts'
 import { Chip } from '../components/Chip.tsx'
 import { Layout } from '../Layout.tsx'
+import { vaiA } from '../useHashRoute.ts'
 import { PRESET, presetCorrisponde, type Preset } from './presets.ts'
 
 const TUTTI_MODI: Modo[] = ['indicativo', 'congiuntivo']
@@ -30,25 +39,6 @@ const TEMPI_PER_MODO: Record<Modo, Tempo[]> = {
   congiuntivo: ['presente', 'imperfetto', 'perfetto', 'piuccheperfetto'],
 }
 
-const ETICHETTE_MODO: Record<Modo, string> = { indicativo: 'Indicativo', congiuntivo: 'Congiuntivo' }
-const ETICHETTE_TEMPO: Record<Tempo, string> = {
-  presente: 'Presente',
-  imperfetto: 'Imperfetto',
-  futuro: 'Futuro',
-  perfetto: 'Perfetto',
-  piuccheperfetto: 'Piuccheperfetto',
-  futuroAnteriore: 'Futuro anteriore',
-}
-const ETICHETTE_DIATESI: Record<Diatesi, string> = { attiva: 'Attivo', passiva: 'Passivo' }
-const ETICHETTE_CONIUGAZIONE: Record<Coniugazione, string> = {
-  '1': '1ª',
-  '2': '2ª',
-  '3': '3ª',
-  '3-io': '3ª -io',
-  '4': '4ª',
-  irregolare: 'Irregolari',
-}
-
 function tempiDisponibiliPerModi(modi: readonly Modo[]): Tempo[] {
   return TUTTI_I_TEMPI.filter((tempo) => modi.some((modo) => TEMPI_PER_MODO[modo].includes(tempo)))
 }
@@ -58,17 +48,23 @@ function conAggiunta<T>(lista: readonly T[], valore: T, presente: boolean): T[] 
 }
 
 interface ImpostazioniProps {
+  esercizioId: string
   esercizioNome: string
 }
 
-export function Impostazioni({ esercizioNome }: ImpostazioniProps) {
-  const [modi, setModi] = useState<Modo[]>(TUTTI_MODI)
-  const [tempi, setTempi] = useState<Tempo[]>(TUTTI_I_TEMPI)
-  const [diatesi, setDiatesi] = useState<Diatesi[]>(TUTTA_DIATESI)
-  const [coniugazioni, setConiugazioni] = useState<Coniugazione[]>(TUTTE_CONIUGAZIONI)
-  const [modalitaVerbi, setModalitaVerbi] = useState<'tutti' | 'scegli'>('tutti')
-  const [verbiSelezionati, setVerbiSelezionati] = useState<string[]>([])
-  const [numeroDomande, setNumeroDomande] = useState<10 | 20 | 30>(10)
+export function Impostazioni({ esercizioId, esercizioNome }: ImpostazioniProps) {
+  // Se si torna qui da "Nuova sessione", si riparte dalle scelte dell'ultima
+  // sessione avviata invece che dai valori di default.
+  const salvate = leggiUltimeImpostazioni()
+  const [modi, setModi] = useState<Modo[]>(salvate?.modi ?? TUTTI_MODI)
+  const [tempi, setTempi] = useState<Tempo[]>(salvate?.tempi ?? TUTTI_I_TEMPI)
+  const [diatesi, setDiatesi] = useState<Diatesi[]>(salvate?.diatesi ?? TUTTA_DIATESI)
+  const [coniugazioni, setConiugazioni] = useState<Coniugazione[]>(salvate?.coniugazioni ?? TUTTE_CONIUGAZIONI)
+  const [modalitaVerbi, setModalitaVerbi] = useState<'tutti' | 'scegli'>(salvate?.modalitaVerbi ?? 'tutti')
+  const [verbiSelezionati, setVerbiSelezionati] = useState<string[]>(salvate?.verbiSelezionati ?? [])
+  const [numeroDomande, setNumeroDomande] = useState<10 | 20 | 30>(
+    (salvate?.numeroDomande as 10 | 20 | 30) ?? 10,
+  )
 
   const tempiDisponibili = tempiDisponibiliPerModi(modi)
 
@@ -119,26 +115,33 @@ export function Impostazioni({ esercizioNome }: ImpostazioniProps) {
     [modi, tempi, diatesi, coniugazioni, modalitaVerbi],
   )
 
-  const verbiEffettivi = useMemo(() => {
-    if (modalitaVerbi === 'tutti') return verbiDellaConiugazioneScelta
-    const idSelezionati = new Set(verbiSelezionati)
-    return verbiDellaConiugazioneScelta.filter((v) => idSelezionati.has(v.id))
-  }, [modalitaVerbi, verbiDellaConiugazioneScelta, verbiSelezionati])
+  const verbiSelezionatiEffettivi = useMemo(
+    () => calcolaVerbiEffettivi(verbi, { coniugazioni, modalitaVerbi, verbiSelezionati }),
+    [coniugazioni, modalitaVerbi, verbiSelezionati],
+  )
 
   const totaleForme = useMemo(
-    () => contaFormeCorrispondenti(verbiEffettivi, { modi, tempi, diatesi }),
-    [verbiEffettivi, modi, tempi, diatesi],
+    () => contaFormeCorrispondenti(verbiSelezionatiEffettivi, { modi, tempi, diatesi }),
+    [verbiSelezionatiEffettivi, modi, tempi, diatesi],
   )
 
   const riepilogo =
-    totaleForme === 0
-      ? { tipo: 'errore', testo: 'Nessuna forma corrisponde ai filtri scelti. Cambia qualche filtro.' }
-      : totaleForme < numeroDomande
-        ? {
-            tipo: 'avviso',
-            testo: `Sono disponibili solo ${totaleForme} forme, meno delle ${numeroDomande} domande richieste. Alcune potrebbero ripetersi.`,
-          }
-        : { tipo: 'ok', testo: `${totaleForme} forme disponibili: pronto per iniziare.` }
+    modalitaVerbi === 'scegli' && verbiSelezionati.length === 0
+      ? { tipo: 'errore' as const, testo: 'Seleziona almeno un verbo' }
+      : totaleForme === 0
+        ? { tipo: 'errore' as const, testo: 'Nessuna forma corrisponde ai filtri scelti. Cambia qualche filtro.' }
+        : totaleForme < numeroDomande
+          ? {
+              tipo: 'avviso' as const,
+              testo: `Sono disponibili solo ${totaleForme} forme, meno delle ${numeroDomande} domande richieste. Alcune potrebbero ripetersi.`,
+            }
+          : { tipo: 'ok' as const, testo: `${totaleForme} forme disponibili: pronto per iniziare.` }
+
+  function avvia() {
+    if (riepilogo.tipo === 'errore') return
+    avviaSessione({ modi, tempi, diatesi, coniugazioni, modalitaVerbi, verbiSelezionati, numeroDomande })
+    vaiA(`#/verbi/${esercizioId}/sessione`)
+  }
 
   return (
     <Layout titolo={`${esercizioNome} — Impostazioni`} indietro="#/verbi">
@@ -266,9 +269,14 @@ export function Impostazioni({ esercizioNome }: ImpostazioniProps) {
       </div>
 
       <div className="riepilogo-fisso">
-        <section className={`riepilogo riepilogo-${riepilogo.tipo}`} aria-live="polite">
-          <p>{riepilogo.testo}</p>
-        </section>
+        <div className="riepilogo-fisso-contenuto">
+          <section className={`riepilogo riepilogo-${riepilogo.tipo}`} aria-live="polite">
+            <p>{riepilogo.testo}</p>
+          </section>
+          <button type="button" className="pulsante-primario" disabled={riepilogo.tipo === 'errore'} onClick={avvia}>
+            Avvia
+          </button>
+        </div>
       </div>
     </Layout>
   )

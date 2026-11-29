@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { verbi } from './engine/index.ts'
 import {
   contaFormeCorrispondenti,
+  formeCorrispondenti,
   ORDINE_CONIUGAZIONI,
   raggruppaPerConiugazione,
   selezioneDopoCambioConiugazioni,
+  verbiEffettivi,
   verbiPerConiugazioni,
 } from './filtri.ts'
 
@@ -49,6 +51,45 @@ describe('contaFormeCorrispondenti', () => {
     const singolo = contaFormeCorrispondenti([amo], filtri)
     const doppio = contaFormeCorrispondenti([amo, rego], filtri)
     expect(doppio).toBe(singolo * 2)
+  })
+})
+
+describe('formeCorrispondenti', () => {
+  it('ha tanti elementi quanti ne conta contaFormeCorrispondenti, con il verbo giusto', () => {
+    const filtri = { modi: ['indicativo'] as const, tempi: ['presente'] as const, diatesi: ['attiva'] as const }
+    const risultato = formeCorrispondenti([amo], filtri)
+    expect(risultato).toHaveLength(contaFormeCorrispondenti([amo], filtri))
+    expect(risultato.every((r) => r.verbo === amo)).toBe(true)
+    expect(risultato.every((r) => r.forma.analisi.modo === 'indicativo')).toBe(true)
+  })
+})
+
+describe('verbiEffettivi', () => {
+  it('con modalitaVerbi "tutti" restituisce tutti i verbi delle coniugazioni scelte', () => {
+    const risultato = verbiEffettivi(verbi, {
+      coniugazioni: ['irregolare'],
+      modalitaVerbi: 'tutti',
+      verbiSelezionati: [],
+    })
+    expect(risultato).toEqual(verbiPerConiugazioni(verbi, ['irregolare']))
+  })
+
+  it('con modalitaVerbi "scegli" restituisce solo i verbi selezionati (tra quelli ammessi)', () => {
+    const risultato = verbiEffettivi(verbi, {
+      coniugazioni: ['1', 'irregolare'],
+      modalitaVerbi: 'scegli',
+      verbiSelezionati: ['amo', 'sum'],
+    })
+    expect(risultato.map((v) => v.id).sort()).toEqual(['amo', 'sum'])
+  })
+
+  it('ignora una selezione che non appartiene alle coniugazioni scelte', () => {
+    const risultato = verbiEffettivi(verbi, {
+      coniugazioni: ['1'],
+      modalitaVerbi: 'scegli',
+      verbiSelezionati: ['sum'],
+    })
+    expect(risultato).toEqual([])
   })
 })
 

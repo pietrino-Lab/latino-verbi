@@ -52,10 +52,10 @@ Una fase per sessione. A fine fase scrivi `/clear` e passa alla successiva.
 ---
 
 ## Fase 4: Esercizio di riconoscimento
-- [ ] Mostra una forma; l'utente sceglie persona, numero, modo, tempo e diatesi da menu
-- [ ] Le forme proposte rispettano le impostazioni scelte
-- [ ] Qualsiasi analisi valida è corretta; nella correzione si mostrano tutte le analisi possibili
-- [ ] Stesso riepilogo di fine sessione della Fase 3
+- [x] Mostra una forma; l'utente sceglie persona, numero, modo, tempo e diatesi da menu
+- [x] Le forme proposte rispettano le impostazioni scelte
+- [x] Qualsiasi analisi valida è corretta; nella correzione si mostrano tutte le analisi possibili
+- [x] Stesso riepilogo di fine sessione della Fase 3
 
 **Fatto quando:** Pietro completa una sessione, inclusa almeno una forma ambigua, e la correzione è chiara.
 

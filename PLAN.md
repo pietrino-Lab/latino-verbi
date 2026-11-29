@@ -31,10 +31,10 @@ Una fase per sessione. A fine fase scrivi `/clear` e passa alla successiva.
 ---
 
 ## Fase 2: Interfaccia di base
-- [ ] Home: titolo, una card per modulo (Verbi attivo, Sostantivi "in arrivo")
-- [ ] Pagina Verbi: scelta dell'esercizio (Produzione, Riconoscimento, Traduzione "in arrivo")
-- [ ] Impostazioni della sessione: coniugazioni, verbi (tutti o selezione), modi, tempi, diatesi, numero di domande (10 / 20 / 30)
-- [ ] Navigazione avanti/indietro funzionante e layout mobile-first
+- [x] Home: titolo, una card per modulo (Verbi attivo, Sostantivi "in arrivo")
+- [x] Pagina Verbi: scelta dell'esercizio (Produzione, Riconoscimento, Traduzione "in arrivo")
+- [x] Impostazioni della sessione: coniugazioni, verbi (tutti o selezione), modi, tempi, diatesi, numero di domande (10 / 20 / 30)
+- [x] Navigazione avanti/indietro funzionante e layout mobile-first
 
 **Fatto quando:** da telefono si arriva dalla home alle impostazioni e si torna indietro senza problemi.
 

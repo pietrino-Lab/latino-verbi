@@ -1,0 +1,154 @@
+.pagina {
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.pagina-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pagina-header h1 {
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.pulsante-indietro {
+  align-self: flex-start;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 1rem;
+  padding: 0.25rem 0;
+}
+
+.elenco-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.card {
+  display: block;
+  border: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+}
+
+a.card {
+  cursor: pointer;
+}
+
+a.card:hover {
+  border-color: var(--accent);
+}
+
+.card-disabilitata {
+  opacity: 0.6;
+}
+
+.card h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.card p {
+  margin: 0;
+  color: color-mix(in srgb, var(--text) 75%, transparent);
+  font-size: 0.95rem;
+}
+
+.card-etichetta {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.gruppo-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.gruppo-filtro h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+
+.chip-righe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
+  background: transparent;
+  color: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.chip-selezionato {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.preset-righe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.preset {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 0.5rem;
+  border: 1px dashed color-mix(in srgb, var(--accent) 60%, transparent);
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.riepilogo {
+  border-radius: 0.75rem;
+  padding: 1rem;
+  font-size: 0.95rem;
+}
+
+.riepilogo p {
+  margin: 0;
+}
+
+.riepilogo-ok {
+  background: color-mix(in srgb, #2e8b57 20%, transparent);
+}
+
+.riepilogo-avviso {
+  background: color-mix(in srgb, #d9a53c 25%, transparent);
+}
+
+.riepilogo-errore {
+  background: color-mix(in srgb, #c0392b 20%, transparent);
+}

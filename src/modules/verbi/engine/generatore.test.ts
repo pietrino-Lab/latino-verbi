@@ -22,6 +22,12 @@ function verbo(id: string) {
   return v
 }
 
+function trovaForma(forme: Forma[], modo: Modo, tempo: Tempo, persona: '1' | '2' | '3', numero: 'singolare' | 'plurale'): Forma {
+  return forme.find(
+    (f) => f.analisi.modo === modo && f.analisi.tempo === tempo && f.analisi.diatesi === 'attiva' && f.analisi.persona === persona && f.analisi.numero === numero,
+  )!
+}
+
 const BLOCCHI: { chiave: keyof (typeof wiktionary)['amo']; modo: Modo; diatesi: Diatesi }[] = [
   { chiave: 'indicativoAttivo', modo: 'indicativo', diatesi: 'attiva' },
   { chiave: 'congiuntivoAttivo', modo: 'congiuntivo', diatesi: 'attiva' },
@@ -64,6 +70,58 @@ describe('varianti accettate previste da CLAUDE.md', () => {
     )!
     expect(perfetto1sg.standard).toBe('petivi')
     expect(perfetto1sg.accettate).toContain('petii')
+  })
+
+  it('quaero: la 2a sing./plur. del perfetto accetta sia la forma piena "-ii-" sia quella contratta "-i-"', () => {
+    const forme = generaVerbo(verbo('quaero'))
+    const perfetto2sg = trovaForma(forme, 'indicativo', 'perfetto', '2', 'singolare')
+    expect(perfetto2sg.standard).toBe('quaesivisti')
+    expect(perfetto2sg.accettate).toEqual(expect.arrayContaining(['quaesiisti', 'quaesisti']))
+    const perfetto2pl = trovaForma(forme, 'indicativo', 'perfetto', '2', 'plurale')
+    expect(perfetto2pl.accettate).toEqual(expect.arrayContaining(['quaesiistis', 'quaesistis']))
+  })
+
+  it('quaero: il piuccheperfetto congiuntivo accetta "-ii-" e "-i-" su tutte le persone', () => {
+    const forme = generaVerbo(verbo('quaero'))
+    const piuccheperfetto1sg = trovaForma(forme, 'congiuntivo', 'piuccheperfetto', '1', 'singolare')
+    expect(piuccheperfetto1sg.standard).toBe('quaesivissem')
+    expect(piuccheperfetto1sg.accettate).toEqual(expect.arrayContaining(['quaesiissem', 'quaesissem']))
+    const piuccheperfetto3pl = trovaForma(forme, 'congiuntivo', 'piuccheperfetto', '3', 'plurale')
+    expect(piuccheperfetto3pl.accettate).toEqual(expect.arrayContaining(['quaesiissent', 'quaesissent']))
+  })
+
+  it('peto: stesso schema di quaero per la 2a sing. del perfetto e il piuccheperfetto congiuntivo', () => {
+    const forme = generaVerbo(verbo('peto'))
+    const perfetto2sg = trovaForma(forme, 'indicativo', 'perfetto', '2', 'singolare')
+    expect(perfetto2sg.accettate).toEqual(expect.arrayContaining(['petiisti', 'petisti']))
+    const piuccheperfetto1sg = trovaForma(forme, 'congiuntivo', 'piuccheperfetto', '1', 'singolare')
+    expect(piuccheperfetto1sg.accettate).toEqual(expect.arrayContaining(['petiissem', 'petissem']))
+  })
+
+  it('eo: la 2a sing./plur. del perfetto accetta anche la forma piena "iisti"/"iistis"', () => {
+    const forme = generaVerbo(verbo('eo'))
+    const perfetto2sg = trovaForma(forme, 'indicativo', 'perfetto', '2', 'singolare')
+    expect(perfetto2sg.standard).toBe('isti')
+    expect(perfetto2sg.accettate).toEqual(expect.arrayContaining(['isti', 'iisti', 'ivisti']))
+    const perfetto2pl = trovaForma(forme, 'indicativo', 'perfetto', '2', 'plurale')
+    expect(perfetto2pl.accettate).toEqual(expect.arrayContaining(['istis', 'iistis', 'ivistis']))
+  })
+
+  it('eo: il piuccheperfetto congiuntivo accetta "issem"/"iissem"/"ivissem" su tutte le persone', () => {
+    const forme = generaVerbo(verbo('eo'))
+    const piuccheperfetto1sg = trovaForma(forme, 'congiuntivo', 'piuccheperfetto', '1', 'singolare')
+    expect(piuccheperfetto1sg.standard).toBe('issem')
+    expect(piuccheperfetto1sg.accettate).toEqual(expect.arrayContaining(['issem', 'iissem', 'ivissem']))
+    const piuccheperfetto3pl = trovaForma(forme, 'congiuntivo', 'piuccheperfetto', '3', 'plurale')
+    expect(piuccheperfetto3pl.accettate).toEqual(expect.arrayContaining(['issent', 'iissent', 'ivissent']))
+  })
+
+  it('eo: la 3a sing./1a plur. del perfetto NON hanno una doppia grafia (si scontrerebbero col presente)', () => {
+    const forme = generaVerbo(verbo('eo'))
+    const perfetto3sg = trovaForma(forme, 'indicativo', 'perfetto', '3', 'singolare')
+    expect(perfetto3sg.accettate).toEqual(['iit', 'ivit'])
+    const perfetto1pl = trovaForma(forme, 'indicativo', 'perfetto', '1', 'plurale')
+    expect(perfetto1pl.accettate).toEqual(['iimus', 'ivimus'])
   })
 
   it('perfetto attivo, 3a plurale: "-erunt" accetta anche "-ere"', () => {

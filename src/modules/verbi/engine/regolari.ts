@@ -93,6 +93,29 @@ function applica(tema: string, suffissi: Suffissi6): [string, string, string, st
   return suffissi.map((s) => tema + s) as [string, string, string, string, string, string]
 }
 
+// Quando un tema del perfetto finisce in "i" (succede solo con le varianti
+// sincopate in "-ii" di data/verbi.json, es. "petii", "quaesii"), le
+// desinenze che iniziano anch'esse per "i" producono due "i" di fila
+// (petiisti). Wiktionary attesta sia questa forma piena sia quella
+// ulteriormente contratta con una sola "i" (petisti): qui gli indici
+// (0=1a sing. ... 5=3a plur.) dove succede per ciascuna tabella di
+// desinenze del perfetto.
+const INDICI_CONTRAIBILI_PERFETTO = [1, 4] // isti (2a sing.), istis (2a plur.)
+const INDICI_CONTRAIBILI_CONG_PIUCCHEPERFETTO = [0, 1, 2, 3, 4, 5] // issem, isses, isset, issemus, issetis, issent
+
+// Applica le desinenze a un tema; se il tema finisce in "i", aggiunge come
+// variante anche la forma ulteriormente contratta nelle posizioni indicate.
+function applicaConContrazione(
+  tema: string,
+  suffissi: Suffissi6,
+  indiciContraibili: readonly number[],
+): [string, string, string, string, string, string][] {
+  const piena = applica(tema, suffissi)
+  if (!tema.endsWith('i')) return [piena]
+  const contratta = piena.map((forma, i) => (indiciContraibili.includes(i) ? tema.slice(0, -1) + suffissi[i] : forma))
+  return [piena, contratta as [string, string, string, string, string, string]]
+}
+
 export function generaFormeRegolari(verbo: VerboDati): Forma[] {
   const [presSg1, presSg2, perfSg1, supino, infinito] = verbo.paradigma
   const conj = verbo.coniugazione as Exclude<Coniugazione, 'irregolare'>
@@ -110,11 +133,13 @@ export function generaFormeRegolari(verbo: VerboDati): Forma[] {
   const congImperfetto = applica(infinito, CONG_IMPERFETTO_ATTIVO)
 
   const temiPerfetto = [temaPerfetto, ...(verbo.varianti?.perfetto?.map((v) => v.slice(0, -1)) ?? [])]
-  const perfettoAttivo = temiPerfetto.map((tema) => applica(tema, PERFETTO_ATTIVO))
+  const perfettoAttivo = temiPerfetto.flatMap((tema) => applicaConContrazione(tema, PERFETTO_ATTIVO, INDICI_CONTRAIBILI_PERFETTO))
   const piuccheperfettoAttivo = temiPerfetto.map((tema) => applica(tema, PIUCCHEPERFETTO_ATTIVO))
   const futuroAnterioreAttivo = temiPerfetto.map((tema) => applica(tema, FUTURO_ANTERIORE_ATTIVO))
   const congPerfettoAttivo = temiPerfetto.map((tema) => applica(tema, CONG_PERFETTO_ATTIVO))
-  const congPiuccheperfettoAttivo = temiPerfetto.map((tema) => applica(tema, CONG_PIUCCHEPERFETTO_ATTIVO))
+  const congPiuccheperfettoAttivo = temiPerfetto.flatMap((tema) =>
+    applicaConContrazione(tema, CONG_PIUCCHEPERFETTO_ATTIVO, INDICI_CONTRAIBILI_CONG_PIUCCHEPERFETTO),
+  )
 
   const id = verbo.id
   const forme: Forma[] = [

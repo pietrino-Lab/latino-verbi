@@ -166,8 +166,18 @@ export function formeEo(verboId: string): Forma[] {
     ...costruisciTempo(id, 'congiuntivo', 'presente', 'attiva', ['eam', 'eas', 'eat', 'eamus', 'eatis', 'eant']),
     ...costruisciTempo(id, 'congiuntivo', 'imperfetto', 'attiva', ['irem', 'ires', 'iret', 'iremus', 'iretis', 'irent']),
   ]
-  const perfettoSistema: [Tempo, readonly string[], readonly string[]][] = [
-    ['perfetto', ['ii', 'isti', 'iit', 'iimus', 'istis', 'ierunt'], ['ivi', 'ivisti', 'ivit', 'ivimus', 'ivistis', 'iverunt']],
+  // Perfetto: la 2a sing. e la 2a plur. ("isti", "istis") hanno sia la forma
+  // contratta con una sola "i" sia quella piena con due ("iisti", "iistis");
+  // le altre persone non hanno questa doppia grafia (si scontrerebbero con
+  // le forme del presente "it"/"imus").
+  forme.push(
+    ...costruisciTempoMultiStem(id, 'indicativo', 'perfetto', 'attiva', [
+      ['ii', 'isti', 'iit', 'iimus', 'istis', 'ierunt'],
+      ['ii', 'iisti', 'iit', 'iimus', 'iistis', 'ierunt'],
+      ['ivi', 'ivisti', 'ivit', 'ivimus', 'ivistis', 'iverunt'],
+    ]),
+  )
+  const perfettoSistemaAltriTempi: [Tempo, readonly string[], readonly string[]][] = [
     [
       'piuccheperfetto',
       ['ieram', 'ieras', 'ierat', 'ieramus', 'ieratis', 'ierant'],
@@ -179,24 +189,25 @@ export function formeEo(verboId: string): Forma[] {
       ['ivero', 'iveris', 'iverit', 'iverimus', 'iveritis', 'iverint'],
     ],
   ]
-  for (const [tempo, i, ivi] of perfettoSistema) {
+  for (const [tempo, i, ivi] of perfettoSistemaAltriTempi) {
     forme.push(...costruisciTempoMultiStem(id, 'indicativo', tempo, 'attiva', [i, ivi]))
   }
-  const congPerfettoSistema: [Tempo, readonly string[], readonly string[]][] = [
-    [
-      'perfetto',
+  forme.push(
+    ...costruisciTempoMultiStem(id, 'congiuntivo', 'perfetto', 'attiva', [
       ['ierim', 'ieris', 'ierit', 'ierimus', 'ieritis', 'ierint'],
       ['iverim', 'iveris', 'iverit', 'iverimus', 'iveritis', 'iverint'],
-    ],
-    [
-      'piuccheperfetto',
+    ]),
+  )
+  // Piuccheperfetto congiuntivo: qui la desinenza stessa inizia per "i"
+  // ("issem..."), quindi la doppia "i" (e la sua contrazione) riguarda
+  // tutte le 6 persone, non solo la 2a.
+  forme.push(
+    ...costruisciTempoMultiStem(id, 'congiuntivo', 'piuccheperfetto', 'attiva', [
       ['issem', 'isses', 'isset', 'issemus', 'issetis', 'issent'],
+      ['iissem', 'iisses', 'iisset', 'iissemus', 'iissetis', 'iissent'],
       ['ivissem', 'ivisses', 'ivisset', 'ivissemus', 'ivissetis', 'ivissent'],
-    ],
-  ]
-  for (const [tempo, i, ivi] of congPerfettoSistema) {
-    forme.push(...costruisciTempoMultiStem(id, 'congiuntivo', tempo, 'attiva', [i, ivi]))
-  }
+    ]),
+  )
   return forme
 }
 

@@ -114,6 +114,8 @@ describe('creaRisultato', () => {
     expect(risultato.variante).toBe(true)
     expect(risultato.formaStandard).toBe('amaverunt')
     expect(risultato.domandaTesto).toContain('amo')
+    expect(risultato.verboId).toBe('amo')
+    expect(risultato.analisi).toEqual(perfetto3pl.analisi)
   })
 
   it('con "Non lo so" il risultato è un errore con rispostaUtente null', () => {

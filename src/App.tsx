@@ -3,6 +3,7 @@ import { Home } from './ui/Home.tsx'
 import { Impostazioni } from './ui/verbi/Impostazioni.tsx'
 import { PaginaVerbi } from './ui/verbi/PaginaVerbi.tsx'
 import { Produzione } from './ui/verbi/Produzione.tsx'
+import { Progressi } from './ui/verbi/Progressi.tsx'
 import { Riconoscimento } from './ui/verbi/Riconoscimento.tsx'
 import { useHashRoute } from './ui/useHashRoute.ts'
 
@@ -12,6 +13,9 @@ function App() {
   if (percorso[0] === 'verbi') {
     if (percorso.length === 1) {
       return <PaginaVerbi />
+    }
+    if (percorso[1] === 'progressi') {
+      return <Progressi />
     }
 
     const esercizio = moduloVerbi.esercizi.find((e) => e.id === percorso[1])

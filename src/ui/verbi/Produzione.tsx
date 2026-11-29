@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
+import { mescola } from '../../core/casuale.ts'
 import { creaRiepilogo } from '../../core/punteggio.ts'
 import { verbi } from '../../modules/verbi/engine/index.ts'
 import {
@@ -11,6 +12,7 @@ import {
 import { formattaDomanda } from '../../modules/verbi/etichette.ts'
 import { verbiEffettivi } from '../../modules/verbi/filtri.ts'
 import type { FormaConVerbo } from '../../modules/verbi/filtri.ts'
+import { registraSessione, tentativiDaProduzione } from '../../modules/verbi/progressi.ts'
 import { leggiSessioneAttiva } from '../../modules/verbi/sessione.ts'
 import { Layout } from '../Layout.tsx'
 import { vaiA } from '../useHashRoute.ts'
@@ -21,12 +23,14 @@ interface ProduzioneProps {
 }
 
 // Genera il mazzo di domande della sessione corrente, leggendo le
-// impostazioni salvate quando si è premuto "Avvia" (o "Ripeti").
+// impostazioni salvate quando si è premuto "Avvia" (o "Ripeti"), oppure il
+// mazzo già pronto se si tratta di una sessione di ripasso.
 function generaDomande(): FormaConVerbo[] {
   const sessione = leggiSessioneAttiva()
   if (!sessione) return []
-  const verbiScelti = verbiEffettivi(verbi, sessione)
-  return creaDomande(verbiScelti, sessione, sessione.numeroDomande)
+  if (sessione.tipo === 'ripasso') return mescola(sessione.mazzo)
+  const verbiScelti = verbiEffettivi(verbi, sessione.impostazioni)
+  return creaDomande(verbiScelti, sessione.impostazioni, sessione.impostazioni.numeroDomande)
 }
 
 type Stato = 'domanda' | 'feedback' | 'fine'
@@ -39,6 +43,7 @@ export function Produzione({ esercizioId, esercizioNome }: ProduzioneProps) {
   const [stato, setStato] = useState<Stato>('domanda')
   const [risultati, setRisultati] = useState<RisultatoProduzione[]>([])
   const inputRef = useRef<HTMLInputElement>(null)
+  const salvataggioFatto = useRef(false)
 
   // Il campo resta sempre a fuoco (anche durante il feedback, in sola
   // lettura): così Invio funziona sia per confermare la risposta sia per
@@ -46,6 +51,20 @@ export function Produzione({ esercizioId, esercizioNome }: ProduzioneProps) {
   useEffect(() => {
     inputRef.current?.focus()
   }, [stato, indice])
+
+  // Registra la sessione nei progressi una sola volta quando finisce (il
+  // ref evita un doppio salvataggio a un eventuale secondo render con lo
+  // stesso stato; si riarma uscendo da 'fine', per "Ripeti con le stesse
+  // impostazioni").
+  useEffect(() => {
+    if (stato !== 'fine') {
+      salvataggioFatto.current = false
+      return
+    }
+    if (salvataggioFatto.current) return
+    salvataggioFatto.current = true
+    registraSessione('produzione', tentativiDaProduzione(risultati))
+  }, [stato, risultati])
 
   if (!sessione) {
     return (

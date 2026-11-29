@@ -35,6 +35,15 @@ describe('App', () => {
     ).toBeInTheDocument()
   })
 
+  it('naviga da Verbi a Progressi', async () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('link', { name: /verbi/i }))
+    await screen.findByRole('heading', { name: 'Verbi', level: 1 })
+
+    fireEvent.click(screen.getByRole('link', { name: /progressi/i }))
+    expect(await screen.findByRole('heading', { name: 'Progressi', level: 1 })).toBeInTheDocument()
+  })
+
   it('mostra l\'esercizio "Traduzione" come non disponibile', async () => {
     render(<App />)
     fireEvent.click(screen.getByRole('link', { name: /verbi/i }))

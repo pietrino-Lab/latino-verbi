@@ -84,6 +84,11 @@ export interface RisultatoProduzione extends EsitoDomanda {
   rispostaUtente: string | null
   variante: boolean
   saltata: boolean
+  // Identificano la forma chiesta (verbo + analisi grammaticale): servono a
+  // registrare il tentativo nel registro dei progressi (Fase 5), non
+  // all'interfaccia dell'esercizio.
+  verboId: string
+  analisi: Analisi
 }
 
 function ordinePersona(forma: Forma): number {
@@ -115,6 +120,8 @@ export function creaRisultato(
     domandaTesto: formattaDomanda(verbo, forma.analisi),
     formaStandard: forma.standard,
     rispostaUtente: risposta,
+    verboId: verbo.id,
+    analisi: forma.analisi,
     ...esito,
   }
 }

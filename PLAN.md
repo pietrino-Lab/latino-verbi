@@ -62,10 +62,10 @@ Una fase per sessione. A fine fase scrivi `/clear` e passa alla successiva.
 ---
 
 ## Fase 5: Progressi e ripasso
-- [ ] Salvataggio in `localStorage`: storico delle sessioni, percentuale di risposte giuste per tempo/modo, errori
-- [ ] "Ripassa i tuoi errori": sessione composta dalle forme sbagliate
-- [ ] Pagina statistiche semplice
-- [ ] Pulsante "Azzera progressi" con conferma
+- [x] Salvataggio in `localStorage`: storico delle sessioni, percentuale di risposte giuste per tempo/modo, errori
+- [x] "Ripassa i tuoi errori": sessione composta dalle forme sbagliate
+- [x] Pagina statistiche semplice
+- [x] Pulsante "Azzera progressi" con conferma
 
 **Fatto quando:** chiudendo e riaprendo il sito, i progressi sono ancora lì.
 

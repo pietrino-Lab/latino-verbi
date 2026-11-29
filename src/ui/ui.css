@@ -261,9 +261,15 @@ a.card:hover {
   width: 100%;
 }
 
-.tabella-forme td {
+.tabella-forme td,
+.tabella-forme th {
   padding: 0.3rem 0.6rem;
   border-bottom: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+}
+
+.tabella-forme th {
+  text-align: left;
+  font-weight: 600;
 }
 
 .tabella-forme tr.riga-chiesta {
@@ -313,4 +319,10 @@ a.card:hover {
 
 .riepilogo-errore {
   background: color-mix(in srgb, #c0392b 20%, transparent);
+}
+
+.nota-piccola {
+  margin: 0;
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--text) 65%, transparent);
 }

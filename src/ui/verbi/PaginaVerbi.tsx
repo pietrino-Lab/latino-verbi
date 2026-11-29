@@ -15,6 +15,7 @@ export function PaginaVerbi() {
             etichetta={esercizio.disponibile ? undefined : 'in arrivo'}
           />
         ))}
+        <Card titolo="Progressi" descrizione="Storico, statistiche e ripasso degli errori" href="#/verbi/progressi" />
       </div>
     </Layout>
   )

@@ -74,6 +74,10 @@ export interface RisultatoRiconoscimento extends EsitoDomanda {
   analisiValide: Analisi[]
   sceltaUtente: AnalisiScelta | null
   saltata: boolean
+  // L'analisi della forma effettivamente mostrata (distinta da
+  // analisiValide, che per le forme ambigue ne elenca più di una): serve a
+  // registrare il tentativo nel registro dei progressi (Fase 5).
+  analisiDomanda: Analisi
 }
 
 // scelta è null quando l'utente ha premuto "Non lo so" invece di scegliere.
@@ -86,6 +90,7 @@ export function creaRisultato(domanda: FormaConVerbo, scelta: AnalisiScelta | nu
     analisiValide: valide,
     sceltaUtente: scelta,
     saltata: scelta === null,
+    analisiDomanda: domanda.forma.analisi,
     corretta,
   }
 }

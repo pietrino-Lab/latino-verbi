@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { leggiRegistroFormeDa, leggiStoricoSessioni } from '../../modules/verbi/progressi.ts'
 import { avviaSessione } from '../../modules/verbi/sessione.ts'
 import { Produzione } from './Produzione.tsx'
 
@@ -143,5 +144,33 @@ describe('Produzione - Ripeti con le stesse impostazioni', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Ripeti con le stesse impostazioni' }))
     expect(screen.getByText(/3ª persona plurale/)).toBeInTheDocument()
+  })
+
+  it('registra una sola voce di storico per sessione, due dopo un ripeti', () => {
+    sessioneDeterministica(1)
+    render(<Produzione esercizioId="produzione" esercizioNome="Produzione" />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Non lo so' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Avanti' }))
+    expect(leggiStoricoSessioni()).toHaveLength(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ripeti con le stesse impostazioni' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Non lo so' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Avanti' }))
+    expect(leggiStoricoSessioni()).toHaveLength(2)
+  })
+})
+
+describe('Produzione - registrazione dei progressi', () => {
+  it('un errore finisce nel registro forme con corretta: false', () => {
+    sessioneDeterministica(1)
+    render(<Produzione esercizioId="produzione" esercizioNome="Produzione" />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Non lo so' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Avanti' }))
+
+    const registro = leggiRegistroFormeDa('produzione')
+    expect(registro).toHaveLength(1)
+    expect(registro[0].corretta).toBe(false)
   })
 })

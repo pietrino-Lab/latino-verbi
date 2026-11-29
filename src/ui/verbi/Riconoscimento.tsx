@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { mescola } from '../../core/casuale.ts'
 import { creaRiepilogo } from '../../core/punteggio.ts'
 import type { Diatesi, Modo, Numero, Persona, Tempo } from '../../modules/verbi/engine/index.ts'
 import { verbi } from '../../modules/verbi/engine/index.ts'
@@ -11,6 +12,7 @@ import {
 import { formattaAnalisi, formattaDomandaRiconoscimento } from '../../modules/verbi/etichette.ts'
 import { verbiEffettivi } from '../../modules/verbi/filtri.ts'
 import type { FormaConVerbo } from '../../modules/verbi/filtri.ts'
+import { registraSessione, tentativiDaRiconoscimento } from '../../modules/verbi/progressi.ts'
 import { leggiSessioneAttiva } from '../../modules/verbi/sessione.ts'
 import { Chip } from '../components/Chip.tsx'
 import { Layout } from '../Layout.tsx'
@@ -37,12 +39,14 @@ const ETICHETTE_TEMPO_CHIP: Record<Tempo, string> = {
 }
 
 // Genera il mazzo di domande della sessione corrente, leggendo le
-// impostazioni salvate quando si è premuto "Avvia" (o "Ripeti").
+// impostazioni salvate quando si è premuto "Avvia" (o "Ripeti"), oppure il
+// mazzo già pronto se si tratta di una sessione di ripasso.
 function generaDomande(): FormaConVerbo[] {
   const sessione = leggiSessioneAttiva()
   if (!sessione) return []
-  const verbiScelti = verbiEffettivi(verbi, sessione)
-  return creaDomande(verbiScelti, sessione, sessione.numeroDomande)
+  if (sessione.tipo === 'ripasso') return mescola(sessione.mazzo)
+  const verbiScelti = verbiEffettivi(verbi, sessione.impostazioni)
+  return creaDomande(verbiScelti, sessione.impostazioni, sessione.impostazioni.numeroDomande)
 }
 
 type Stato = 'domanda' | 'feedback' | 'fine'
@@ -54,6 +58,19 @@ export function Riconoscimento({ esercizioId, esercizioNome }: RiconoscimentoPro
   const [scelta, setScelta] = useState<Partial<AnalisiScelta>>({})
   const [stato, setStato] = useState<Stato>('domanda')
   const [risultati, setRisultati] = useState<RisultatoRiconoscimento[]>([])
+  const salvataggioFatto = useRef(false)
+
+  // Registra la sessione nei progressi una sola volta quando finisce (vedi
+  // lo stesso meccanismo in Produzione.tsx).
+  useEffect(() => {
+    if (stato !== 'fine') {
+      salvataggioFatto.current = false
+      return
+    }
+    if (salvataggioFatto.current) return
+    salvataggioFatto.current = true
+    registraSessione('riconoscimento', tentativiDaRiconoscimento(risultati))
+  }, [stato, risultati])
 
   if (!sessione) {
     return (

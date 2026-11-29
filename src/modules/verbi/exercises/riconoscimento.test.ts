@@ -104,6 +104,7 @@ describe('creaRisultato', () => {
     expect(risultato.analisiValide).toHaveLength(1)
     expect(risultato.formaTesto).toBe('amat')
     expect(risultato.domandaTesto).toContain('amo')
+    expect(risultato.analisiDomanda).toEqual(presente3sg.analisi)
   })
 
   it('su una forma ambigua, una sola delle due analisi valide basta per essere corretta', () => {

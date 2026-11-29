@@ -75,6 +75,32 @@ describe('varianti accettate previste da CLAUDE.md', () => {
     expect(perfetto3pl.accettate).toEqual(['amaverunt', 'amavere'])
   })
 
+  it('la variante "-ere" NON si applica a forme che finiscono per coincidenza in "-erunt" ma non sono il perfetto indicativo attivo', () => {
+    const casi: [string, string, string][] = [
+      ['sum', 'erunt', 'futuro, non perfetto'],
+      ['fero', 'ferunt', 'presente, non perfetto'],
+      ['quaero', 'quaerunt', 'presente, non perfetto'],
+      ['possum', 'poterunt', 'futuro, non perfetto'],
+      ['absum', 'aberunt', 'futuro, non perfetto'],
+      ['prosum', 'proderunt', 'futuro, non perfetto'],
+    ]
+    for (const [id, formaStandard, motivo] of casi) {
+      const forme = generaVerbo(verbo(id))
+      const trovata = forme.find((f) => f.standard === formaStandard)!
+      expect(trovata, `${id}: "${formaStandard}" non trovata`).toBeDefined()
+      expect(trovata.accettate, `${id}: "${formaStandard}" (${motivo}) non deve avere varianti`).toEqual([formaStandard])
+    }
+  })
+
+  it('la variante "-re" NON si applica alla 2a singolare attiva (es. "amaveris")', () => {
+    const forme = generaVerbo(verbo('amo'))
+    const futuroAnteriore2sg = forme.find(
+      (f) => f.analisi.modo === 'indicativo' && f.analisi.tempo === 'futuroAnteriore' && f.analisi.diatesi === 'attiva' && f.analisi.persona === '2' && f.analisi.numero === 'singolare',
+    )!
+    expect(futuroAnteriore2sg.standard).toBe('amaveris')
+    expect(futuroAnteriore2sg.accettate).toEqual(['amaveris'])
+  })
+
   it('2a singolare passiva in "-ris": accetta anche "-re"', () => {
     const forme = generaVerbo(verbo('amo'))
     const presente2sgPassivo = forme.find(

@@ -109,7 +109,7 @@ export function Progressi() {
                 <thead>
                   <tr>
                     <th>Modo e tempo</th>
-                    <th>Corrette</th>
+                    <th>Risposte giuste</th>
                   </tr>
                 </thead>
                 <tbody>

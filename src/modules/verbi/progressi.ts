@@ -39,8 +39,23 @@ export interface StatisticaCella {
   corrette: number
 }
 
+// Una cella di statistica per esercizio: a differenza del registro forme
+// (che tiene solo l'ultimo tentativo, per il ripasso), qui tentate/corrette
+// si accumulano su OGNI risposta data, anche risposte ripetute sulla stessa
+// forma nella stessa sessione o in sessioni diverse — altrimenti sbagliare e
+// poi indovinare la stessa forma farebbe sparire l'errore dalla statistica,
+// mentre il riepilogo di fine sessione lo conta.
+interface VoceStatistica {
+  esercizio: EsercizioId
+  modo: Modo
+  tempo: Tempo
+  tentate: number
+  corrette: number
+}
+
 const CHIAVE_REGISTRO = 'latino-verbi:registro-forme'
 const CHIAVE_STORICO = 'latino-verbi:storico-sessioni'
+const CHIAVE_STATISTICHE = 'latino-verbi:statistiche-tempo-modo'
 const MASSIMO_STORICO = 200
 const MASSIMO_RIPASSO = 30
 
@@ -105,6 +120,29 @@ function eDatoStorico(v: unknown): v is DatoStorico {
   return dato.versione === 1 && Array.isArray(dato.sessioni) && dato.sessioni.every(eVoceStorico)
 }
 
+interface DatoStatistiche {
+  versione: 1
+  voci: VoceStatistica[]
+}
+
+function eVoceStatistica(v: unknown): v is VoceStatistica {
+  if (typeof v !== 'object' || v === null) return false
+  const voce = v as Record<string, unknown>
+  return (
+    eEsercizioId(voce.esercizio) &&
+    typeof voce.modo === 'string' &&
+    typeof voce.tempo === 'string' &&
+    typeof voce.tentate === 'number' &&
+    typeof voce.corrette === 'number'
+  )
+}
+
+function eDatoStatistiche(v: unknown): v is DatoStatistiche {
+  if (typeof v !== 'object' || v === null) return false
+  const dato = v as Record<string, unknown>
+  return dato.versione === 1 && Array.isArray(dato.voci) && dato.voci.every(eVoceStatistica)
+}
+
 function leggiRegistro(): VoceRegistro[] {
   return leggi(CHIAVE_REGISTRO, eDatoRegistro)?.voci ?? []
 }
@@ -119,6 +157,14 @@ function leggiStorico(): VoceStorico[] {
 
 function scriviStorico(sessioni: VoceStorico[]): void {
   scrivi(CHIAVE_STORICO, { versione: 1, sessioni })
+}
+
+function leggiStatistiche(): VoceStatistica[] {
+  return leggi(CHIAVE_STATISTICHE, eDatoStatistiche)?.voci ?? []
+}
+
+function scriviStatistiche(voci: VoceStatistica[]): void {
+  scrivi(CHIAVE_STATISTICHE, { versione: 1, voci })
 }
 
 function stessaForma(a: Analisi, b: Analisi): boolean {
@@ -143,7 +189,9 @@ export function tentativiDaRiconoscimento(risultati: readonly RisultatoRiconosci
 }
 
 // Aggiorna il registro forme (l'ultimo tentativo su una forma sostituisce il
-// precedente, non si accumula) e accoda una voce allo storico sessioni
+// precedente, non si accumula: usato solo per il ripasso), accumula le
+// statistiche per tempo/modo (qui invece OGNI risposta conta, anche se
+// ripetuta sulla stessa forma) e accoda una voce allo storico sessioni
 // (troncato alle ultime MASSIMO_STORICO). Una sola lettura/scrittura per
 // chiave, non una per tentativo.
 export function registraSessione(esercizioId: EsercizioId, tentativi: readonly Tentativo[]): void {
@@ -161,6 +209,27 @@ export function registraSessione(esercizioId: EsercizioId, tentativi: readonly T
   }
   scriviRegistro(registro)
 
+  const statistiche = leggiStatistiche()
+  for (const tentativo of tentativi) {
+    const indice = statistiche.findIndex(
+      (voce) =>
+        voce.esercizio === esercizioId && voce.modo === tentativo.analisi.modo && voce.tempo === tentativo.analisi.tempo,
+    )
+    if (indice === -1) {
+      statistiche.push({
+        esercizio: esercizioId,
+        modo: tentativo.analisi.modo,
+        tempo: tentativo.analisi.tempo,
+        tentate: 1,
+        corrette: tentativo.corretta ? 1 : 0,
+      })
+    } else {
+      statistiche[indice].tentate += 1
+      if (tentativo.corretta) statistiche[indice].corrette += 1
+    }
+  }
+  scriviStatistiche(statistiche)
+
   const storico = leggiStorico()
   storico.push({
     data,
@@ -176,17 +245,12 @@ export function leggiRegistroFormeDa(esercizioId: EsercizioId): VoceRegistro[] {
 }
 
 // Percentuali per tempo/modo (diatesi aggregata dentro ogni cella), solo per
-// l'esercizio indicato.
+// l'esercizio indicato: contano tutte le risposte date, anche quelle
+// ripetute sulla stessa forma (coerente col punteggio di fine sessione).
 export function calcolaStatistichePerTempoModo(esercizioId: EsercizioId): StatisticaCella[] {
-  const celle = new Map<string, StatisticaCella>()
-  for (const voce of leggiRegistroFormeDa(esercizioId)) {
-    const chiave = `${voce.analisi.modo}:${voce.analisi.tempo}`
-    const cella = celle.get(chiave) ?? { modo: voce.analisi.modo, tempo: voce.analisi.tempo, tentate: 0, corrette: 0 }
-    cella.tentate += 1
-    if (voce.corretta) cella.corrette += 1
-    celle.set(chiave, cella)
-  }
-  return [...celle.values()]
+  return leggiStatistiche()
+    .filter((voce) => voce.esercizio === esercizioId)
+    .map(({ modo, tempo, tentate, corrette }) => ({ modo, tempo, tentate, corrette }))
 }
 
 export function leggiStoricoSessioni(): VoceStorico[] {
@@ -210,10 +274,11 @@ export function leggiFormeDaRipassare(esercizioId: EsercizioId): FormaConVerbo[]
   return mescola(sbagliate).slice(0, MASSIMO_RIPASSO)
 }
 
-// Svuota registro forme e storico sessioni. Non tocca le ultime
-// impostazioni ricordate: sono una comodità separata dai progressi.
+// Svuota registro forme, statistiche e storico sessioni. Non tocca le
+// ultime impostazioni ricordate: sono una comodità separata dai progressi.
 export function azzeraProgressi(): void {
   scriviRegistro([])
+  scriviStatistiche([])
   scriviStorico([])
 }
 

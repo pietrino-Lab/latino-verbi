@@ -119,6 +119,35 @@ describe('calcolaStatistichePerTempoModo', () => {
     const statistiche = calcolaStatistichePerTempoModo('produzione')
     expect(statistiche.find((c) => c.modo === 'congiuntivo' && c.tempo === 'perfetto')).toBeUndefined()
   })
+
+  it('conta ogni risposta data, non solo l\'ultimo tentativo sulla forma', () => {
+    // Nella stessa sessione si sbaglia prima e si indovina poi la stessa
+    // forma (capita quando il mazzo si ripesca): il registro (per il
+    // ripasso) tiene solo l'ultimo tentativo, ma la statistica deve
+    // contare entrambe le risposte, così come il riepilogo di fine
+    // sessione conterebbe 1 errore su 2 risposte, non 0 su 1.
+    registraSessione('produzione', [
+      { analisi: presente3sg.analisi, corretta: false },
+      { analisi: presente3sg.analisi, corretta: true },
+    ])
+
+    const statistiche = calcolaStatistichePerTempoModo('produzione')
+    const presenteIndicativo = statistiche.find((c) => c.modo === 'indicativo' && c.tempo === 'presente')
+    expect(presenteIndicativo).toMatchObject({ tentate: 2, corrette: 1 })
+
+    // Il registro (ripasso), invece, segue solo l'ultimo tentativo: qui è
+    // stato indovinato, quindi non è più da ripassare.
+    expect(leggiFormeDaRipassare('produzione')).toHaveLength(0)
+  })
+
+  it('conta le risposte anche su sessioni diverse', () => {
+    registraSessione('produzione', [{ analisi: presente3sg.analisi, corretta: false }])
+    registraSessione('produzione', [{ analisi: presente3sg.analisi, corretta: true }])
+
+    const statistiche = calcolaStatistichePerTempoModo('produzione')
+    const presenteIndicativo = statistiche.find((c) => c.modo === 'indicativo' && c.tempo === 'presente')
+    expect(presenteIndicativo).toMatchObject({ tentate: 2, corrette: 1 })
+  })
 })
 
 describe('leggiFormeDaRipassare', () => {

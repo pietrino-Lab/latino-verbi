@@ -131,6 +131,39 @@ a.card:hover {
   cursor: pointer;
 }
 
+.preset-attivo {
+  border-style: solid;
+  background: var(--accent);
+  color: #fff;
+}
+
+.gruppo-verbi h3 {
+  font-size: 0.85rem;
+  margin: 0.5rem 0 0.25rem;
+  color: color-mix(in srgb, var(--text) 75%, transparent);
+}
+
+.impostazioni-corpo {
+  padding-bottom: 4.5rem;
+}
+
+.riepilogo-fisso {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: var(--bg);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.riepilogo-fisso .riepilogo {
+  width: 100%;
+  max-width: 640px;
+}
+
 .riepilogo {
   border-radius: 0.75rem;
   padding: 1rem;

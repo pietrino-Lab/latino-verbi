@@ -41,6 +41,23 @@ export function contaFormeCorrispondenti(
   return totale
 }
 
+// Ordine in cui mostrare le coniugazioni nei filtri e negli elenchi.
+export const ORDINE_CONIUGAZIONI: Coniugazione[] = ['1', '2', '3', '3-io', '4', 'irregolare']
+
+export interface GruppoVerbi {
+  coniugazione: Coniugazione
+  verbi: VerboDati[]
+}
+
+// Raggruppa i verbi per coniugazione, nell'ordine di ORDINE_CONIUGAZIONI,
+// omettendo i gruppi senza verbi (usato per i titoletti in "Scegli verbi").
+export function raggruppaPerConiugazione(verbi: readonly VerboDati[]): GruppoVerbi[] {
+  return ORDINE_CONIUGAZIONI.map((coniugazione) => ({
+    coniugazione,
+    verbi: verbi.filter((v) => v.coniugazione === coniugazione),
+  })).filter((gruppo) => gruppo.verbi.length > 0)
+}
+
 // Quando l'utente despunta una coniugazione, i verbi scelti a mano che
 // appartengono a quella coniugazione vanno tolti dalla selezione.
 export function selezioneDopoCambioConiugazioni(

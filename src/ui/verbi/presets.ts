@@ -20,6 +20,32 @@ const TUTTI_I_TEMPI: Tempo[] = [
   'futuroAnteriore',
 ]
 
+export interface StatoFiltri {
+  modi: readonly Modo[]
+  tempi: readonly Tempo[]
+  diatesi: readonly Diatesi[]
+  coniugazioni: readonly Coniugazione[]
+  modalitaVerbi: 'tutti' | 'scegli'
+}
+
+function stessoInsieme<T>(a: readonly T[], b: readonly T[]): boolean {
+  if (a.length !== b.length) return false
+  const insiemeB = new Set(b)
+  return a.every((v) => insiemeB.has(v))
+}
+
+// Un preset è "attivo" se i filtri che imposta corrispondono esattamente a
+// quelli correnti. I campi che il preset non imposta (es. diatesi nei preset
+// parziali) non vengono confrontati: applicare quel preset non li cambia.
+export function presetCorrisponde(preset: Preset, stato: StatoFiltri): boolean {
+  if (!stessoInsieme(stato.modi, preset.modi)) return false
+  if (!stessoInsieme(stato.tempi, preset.tempi)) return false
+  if (preset.diatesi && !stessoInsieme(stato.diatesi, preset.diatesi)) return false
+  if (preset.coniugazioni && !stessoInsieme(stato.coniugazioni, preset.coniugazioni)) return false
+  if (preset.tuttiIVerbi && stato.modalitaVerbi !== 'tutti') return false
+  return true
+}
+
 export const PRESET: Preset[] = [
   {
     id: 'presente-imperfetto',

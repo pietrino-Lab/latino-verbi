@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { verbi } from './engine/index.ts'
 import {
   contaFormeCorrispondenti,
+  ORDINE_CONIUGAZIONI,
+  raggruppaPerConiugazione,
   selezioneDopoCambioConiugazioni,
   verbiPerConiugazioni,
 } from './filtri.ts'
@@ -56,6 +58,28 @@ describe('verbiPerConiugazioni', () => {
     expect(risultato.every((v) => v.coniugazione === 'irregolare')).toBe(true)
     expect(risultato.some((v) => v.id === 'sum')).toBe(true)
     expect(risultato.some((v) => v.id === 'amo')).toBe(false)
+  })
+})
+
+describe('raggruppaPerConiugazione', () => {
+  it('raggruppa i verbi nell\'ordine delle coniugazioni, omettendo i gruppi vuoti', () => {
+    const gruppi = raggruppaPerConiugazione(verbi)
+    const coniugazioniPresenti = gruppi.map((g) => g.coniugazione)
+
+    // L'ordine dei gruppi segue ORDINE_CONIUGAZIONI, senza buchi.
+    const indici = coniugazioniPresenti.map((c) => ORDINE_CONIUGAZIONI.indexOf(c))
+    expect(indici).toEqual([...indici].sort((a, b) => a - b))
+
+    for (const gruppo of gruppi) {
+      expect(gruppo.verbi.every((v) => v.coniugazione === gruppo.coniugazione)).toBe(true)
+      expect(gruppo.verbi.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('omette una coniugazione se non ha verbi nell\'elenco passato', () => {
+    const soloAmo = [amo]
+    const gruppi = raggruppaPerConiugazione(soloAmo)
+    expect(gruppi).toEqual([{ coniugazione: '1', verbi: [amo] }])
   })
 })
 

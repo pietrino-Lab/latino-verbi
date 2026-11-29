@@ -105,7 +105,7 @@ export function Produzione({ esercizioId, esercizioNome }: ProduzioneProps) {
                   <li key={i}>
                     <p>{errore.domandaTesto}</p>
                     <p>
-                      hai scritto: {errore.saltata ? 'non hai risposto' : `"${errore.rispostaUtente}"`} — corretta:{' '}
+                      {errore.saltata ? 'hai scelto: Non lo so' : `hai scritto: "${errore.rispostaUtente}"`} — corretta:{' '}
                       {errore.formaStandard}
                     </p>
                   </li>
@@ -219,8 +219,11 @@ export function Produzione({ esercizioId, esercizioNome }: ProduzioneProps) {
       {stato === 'feedback' && ultimoRisultato && (
         <section className={`esercizio-feedback ${esitoClasse}`} aria-live="polite">
           <p className="esercizio-esito">{messaggioEsito}</p>
-          {!ultimoRisultato.saltata && !ultimoRisultato.corretta && (
-            <p>Hai scritto: {ultimoRisultato.rispostaUtente}</p>
+          {!ultimoRisultato.corretta && (
+            <>
+              {!ultimoRisultato.saltata && <p>Hai scritto: {ultimoRisultato.rispostaUtente}</p>}
+              <p>Risposta corretta: {ultimoRisultato.formaStandard}</p>
+            </>
           )}
           <table className="tabella-forme">
             <tbody>

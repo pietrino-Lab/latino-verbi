@@ -25,9 +25,19 @@ export function creaDomande(
 
   const domande: FormaConVerbo[] = []
   let mazzo: FormaConVerbo[] = []
+  let precedente: FormaConVerbo | null = null
   while (domande.length < numeroDomande) {
-    if (mazzo.length === 0) mazzo = mescola(mazzoBase)
-    domande.push(mazzo.pop()!)
+    if (mazzo.length === 0) {
+      mazzo = mescola(mazzoBase)
+      // Evita che la prima carta pescata dal nuovo mazzo sia la stessa
+      // appena pescata dalla fine del mazzo precedente.
+      const ultimo = mazzo.length - 1
+      if (mazzo[ultimo] === precedente) {
+        ;[mazzo[ultimo], mazzo[0]] = [mazzo[0], mazzo[ultimo]]
+      }
+    }
+    precedente = mazzo.pop()!
+    domande.push(precedente)
   }
   return domande
 }
@@ -35,10 +45,23 @@ export function creaDomande(
 export interface EsitoRisposta {
   corretta: boolean
   // true se la risposta corrisponde a una grafia accettata diversa da
-  // quella standard (es. "amavere" per "amaverunt").
+  // quella standard, per una vera variante (es. "amavere" per "amaverunt").
+  // I generi della perifrastica (es. "amata sum" per "amatus sum") non
+  // contano come varianti: sono semplicemente corretti.
   variante: boolean
   // true se la domanda è stata saltata con "Non lo so": conta come errore.
   saltata: boolean
+}
+
+// Il perfetto, il piuccheperfetto e il futuro anteriore passivi sono
+// perifrastici (participio + sum): le tre grafie di genere in
+// forma.accettate non sono "varianti" nel senso della regola 6 di
+// CLAUDE.md, solo generi diversi della stessa forma standard.
+function ePerifrastica(analisi: Analisi): boolean {
+  return (
+    analisi.diatesi === 'passiva' &&
+    (analisi.tempo === 'perfetto' || analisi.tempo === 'piuccheperfetto' || analisi.tempo === 'futuroAnteriore')
+  )
 }
 
 // risposta è null quando l'utente ha premuto "Non lo so" invece di scrivere.
@@ -50,7 +73,7 @@ export function valutaRisposta(forma: Forma, risposta: string | null): EsitoRisp
     return { corretta: true, variante: false, saltata: false }
   }
   if (forma.accettate.some((accettata) => normalizza(accettata) === normalizzata)) {
-    return { corretta: true, variante: true, saltata: false }
+    return { corretta: true, variante: !ePerifrastica(forma.analisi), saltata: false }
   }
   return { corretta: false, variante: false, saltata: false }
 }

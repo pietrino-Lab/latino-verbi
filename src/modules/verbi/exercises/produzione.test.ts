@@ -1,7 +1,18 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { generaVerbo, verbi } from '../engine/index.ts'
 import type { Forma } from '../engine/index.ts'
+import { formeCorrispondenti } from '../filtri.ts'
 import { creaDomande, creaRisultato, valutaRisposta } from './produzione.ts'
+
+// mescola è avvolta in un mock che di base si comporta come l'originale
+// (importOriginal), così le domande sono normali ovunque tranne nel test
+// che forza deliberatamente l'ordine delle carte per verificare la
+// correzione anti-ripetizione.
+vi.mock('../../../core/casuale.ts', async (importOriginal) => {
+  const originale = await importOriginal<typeof import('../../../core/casuale.ts')>()
+  return { mescola: vi.fn(originale.mescola) }
+})
+const { mescola } = await import('../../../core/casuale.ts')
 
 function verbo(id: string) {
   const v = verbi.find((v) => v.id === id)
@@ -66,12 +77,29 @@ describe('valutaRisposta', () => {
     expect(valutaRisposta(perfetto1sg, 'petii')).toEqual({ corretta: true, variante: true, saltata: false })
   })
 
-  it('i generi di una forma perifrastica passiva sono tutti corretti (maschile standard, gli altri varianti)', () => {
+  it('i generi di una forma perifrastica passiva sono tutti corretti, senza essere segnalati come varianti', () => {
     const perfettoPassivo3sg = trova(forme, 'indicativo', 'perfetto', 'passiva', '3', 'singolare')
     expect(perfettoPassivo3sg.standard).toBe('amatus est')
     expect(valutaRisposta(perfettoPassivo3sg, 'amatus est')).toEqual({ corretta: true, variante: false, saltata: false })
-    expect(valutaRisposta(perfettoPassivo3sg, 'amata est')).toEqual({ corretta: true, variante: true, saltata: false })
-    expect(valutaRisposta(perfettoPassivo3sg, 'AMATA EST')).toEqual({ corretta: true, variante: true, saltata: false })
+    expect(valutaRisposta(perfettoPassivo3sg, 'amata est')).toEqual({ corretta: true, variante: false, saltata: false })
+    expect(valutaRisposta(perfettoPassivo3sg, 'AMATA EST')).toEqual({ corretta: true, variante: false, saltata: false })
+  })
+
+  it('i generi restano non-variante anche nel piuccheperfetto e nel futuro anteriore passivi', () => {
+    const piuccheperfettoPassivo1pl = trova(forme, 'indicativo', 'piuccheperfetto', 'passiva', '1', 'plurale')
+    expect(piuccheperfettoPassivo1pl.standard).toBe('amati eramus')
+    expect(valutaRisposta(piuccheperfettoPassivo1pl, 'amatae eramus')).toEqual({
+      corretta: true,
+      variante: false,
+      saltata: false,
+    })
+
+    const futuroAnteriorePassivo2sg = trova(forme, 'indicativo', 'futuroAnteriore', 'passiva', '2', 'singolare')
+    expect(valutaRisposta(futuroAnteriorePassivo2sg, futuroAnteriorePassivo2sg.accettate[1])).toEqual({
+      corretta: true,
+      variante: false,
+      saltata: false,
+    })
   })
 })
 
@@ -113,5 +141,25 @@ describe('creaDomande', () => {
     const sum = verbo('sum')
     const filtri = { modi: ['indicativo'] as const, tempi: ['presente'] as const, diatesi: ['passiva'] as const }
     expect(creaDomande([sum], filtri, 10)).toEqual([])
+  })
+
+  it('al cambio di mazzo, scambia la prima carta se combacia con l\'ultima appena pescata', () => {
+    const amo = verbo('amo')
+    const filtri = { modi: ['indicativo'] as const, tempi: ['presente'] as const, diatesi: ['attiva'] as const }
+    const [a, b, c, d, e, f] = formeCorrispondenti([amo], filtri) // 6 forme, 1sg..3pl
+
+    const mescolaMock = vi.mocked(mescola)
+    // 1° mazzo: pescando dalla fine (pop) si ottiene f,e,d,c,b,a: l'ultima
+    // pescata è "a".
+    mescolaMock.mockImplementationOnce(() => [a, b, c, d, e, f])
+    // 2° mazzo (dopo il rimescolamento): senza la correzione l'ultimo
+    // elemento sarebbe di nuovo "a", cioè la stessa appena pescata.
+    mescolaMock.mockImplementationOnce(() => [f, e, d, c, b, a])
+
+    const domande = creaDomande([amo], filtri, 7)
+
+    expect(domande[5]).toBe(a) // ultima pescata dal 1° mazzo
+    expect(domande[6]).not.toBe(a) // non si ripete subito dopo il cambio mazzo
+    expect(domande[6]).toBe(f) // scambiata con la prima carta del 2° mazzo
   })
 })

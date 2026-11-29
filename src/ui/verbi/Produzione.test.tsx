@@ -83,6 +83,7 @@ describe('Produzione - risposta sbagliata', () => {
 
     expect(screen.getByText('Sbagliato')).toBeInTheDocument()
     expect(screen.getByText('Hai scritto: pippo')).toBeInTheDocument()
+    expect(screen.getByText('Risposta corretta: amant')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Avanti' }))
 
@@ -98,11 +99,12 @@ describe('Produzione - "Non lo so"', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Non lo so' }))
     expect(screen.getByText('Hai saltato questa domanda')).toBeInTheDocument()
+    expect(screen.getByText('Risposta corretta: amant')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Avanti' }))
 
     expect(screen.getByText('0 / 1 risposte corrette (0%)')).toBeInTheDocument()
-    expect(screen.getByText(/non hai risposto/)).toBeInTheDocument()
+    expect(screen.getByText(/hai scelto: Non lo so/)).toBeInTheDocument()
   })
 })
 
